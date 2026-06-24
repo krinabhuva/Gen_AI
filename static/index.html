@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KriYa AI - Active Intelligence Workspace</title>
+    <!-- Fonts and Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="/static/style.css">
+    
+    <!-- Marked Markdown Parser and PrismJS -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+</head>
+<body class="theme-cyberpunk">
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                    <span class="logo-text">KriYa <span class="accent-text">AI</span></span>
+                </div>
+                <div class="logo-subtitle">Active Intelligence</div>
+            </div>
+            
+            <nav class="nav-links">
+                <button class="nav-item active" data-target="chat-panel" id="nav-chat">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>KriYa Chat</span>
+                </button>
+                <button class="nav-item" data-target="agent-panel" id="nav-agent">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>Action Center</span>
+                </button>
+                <button class="nav-item" data-target="canvas-panel" id="nav-canvas">
+                    <i class="fa-solid fa-palette"></i>
+                    <span>Canvas</span>
+                </button>
+                <button class="nav-item" data-target="architect-panel" id="nav-architect">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                    <span>Architect</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="nav-item settings-trigger" id="open-settings">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Control Panel</span>
+                </button>
+                <div class="status-indicator">
+                    <span class="pulse-dot green" id="api-status-dot"></span>
+                    <span id="api-status-text">Simulated Mode</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Chat Panel -->
+            <section class="panel active" id="chat-panel">
+                <header class="panel-header">
+                    <div class="header-info">
+                        <h1>KriYa Live Chat</h1>
+                        <p>Interact with the active model. Input key in settings for real-time generative capabilities.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="action-btn" id="clear-chat" title="Clear Chat History">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </header>
+                
+                <div class="chat-container" id="chat-box">
+                    <div class="system-welcome-card">
+                        <div class="welcome-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <h2>Welcome to KriYa AI Workspace</h2>
+                        <p>I am your local active assistant. Ask me questions, generate code templates, or configure settings to connect directly with Gemini model APIs.</p>
+                        <div class="welcome-suggestions">
+                            <button class="suggestion-chip" onclick="fillChatPrompt('Give me a clean Python helper script that parses a log file')">
+                                <i class="fa-brands fa-python"></i> Log Parser Script
+                            </button>
+                            <button class="suggestion-chip" onclick="fillChatPrompt('Explain how recursion works with a visual code example')">
+                                <i class="fa-solid fa-code"></i> Explain Recursion
+                            </button>
+                            <button class="suggestion-chip" onclick="fillChatPrompt('What are the core features of the KriYa AI workspace?')">
+                                <i class="fa-solid fa-circle-info"></i> Explore Features
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-area">
+                    <div class="input-wrapper">
+                        <textarea class="chat-input" id="chat-input" placeholder="Ask KriYa anything... (Press Enter to Send, Shift+Enter for newline)" rows="1"></textarea>
+                        <div class="input-controls">
+                            <button class="input-action-btn" id="refine-chat-input" title="Optimize Prompt via Architect">
+                                <i class="fa-solid fa-compass-drafting"></i>
+                            </button>
+                            <button class="send-btn" id="send-chat-btn">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Agent/Action Center Panel -->
+            <section class="panel" id="agent-panel">
+                <header class="panel-header">
+                    <div class="header-info">
+                        <h1>Action Center</h1>
+                        <p>Define a high-level goal. The KriYa agent will formulate a plan and execute scripts in the sandbox.</p>
+                    </div>
+                </header>
+                
+                <div class="agent-workspace">
+                    <div class="agent-setup-card glass-card">
+                        <h3>Launch Agent Goal</h3>
+                        <div class="agent-input-row">
+                            <textarea id="agent-goal-input" placeholder="Example: Create a CSV table in sandbox with mock server names, then write a Python script to filter down slow nodes." rows="3"></textarea>
+                            <button class="btn btn-primary" id="start-agent-btn">
+                                <i class="fa-solid fa-play"></i> <span>Execute Goal</span>
+                            </button>
+                        </div>
+                        <div class="agent-examples">
+                            <span class="label">Quick Goals:</span>
+                            <button class="example-goal-chip" onclick="fillAgentGoal('Create a CSV file with mock servers (names, CPUs, status) in sandbox, write a python script to count warning instances, output result to sandbox/alerts.txt')">
+                                CSV Alert Analysis
+                            </button>
+                            <button class="example-goal-chip" onclick="fillAgentGoal('Write a Python script that generates a Fibonacci sequence of 15 numbers, writes it to sandbox/fibo.txt, and displays the numbers')">
+                                Fibonacci Computation
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Agent Progress Board -->
+                    <div class="agent-progress-board hidden" id="agent-board">
+                        <div class="board-header">
+                            <div class="board-title">
+                                <i class="fa-solid fa-circle-notch fa-spin status-spin" id="agent-spinner"></i>
+                                <span id="agent-status-label">Status: Formulating Plan...</span>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="reset-agent-btn">
+                                <i class="fa-solid fa-rotate-left"></i> Clear Board
+                            </button>
+                        </div>
+
+                        <!-- Progress Plan Pipeline -->
+                        <div class="plan-pipeline" id="plan-pipeline-container">
+                            <!-- Injected dynamically via script.js -->
+                        </div>
+
+                        <!-- Execution Summary -->
+                        <div class="agent-summary-card glass-card hidden" id="agent-summary-container">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-clipboard-check"></i> Final Execution Summary</h3>
+                                <button class="btn btn-secondary btn-sm" id="copy-summary-btn">
+                                    <i class="fa-solid fa-copy"></i> Copy Report
+                                </button>
+                            </div>
+                            <div class="summary-content markdown-body" id="agent-summary-text">
+                                <!-- Injected summary markdown -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Canvas Panel -->
+            <section class="panel" id="canvas-panel">
+                <header class="panel-header">
+                    <div class="header-info">
+                        <h1>KriYa Canvas</h1>
+                        <p>Describe your creative visualization and let the canvas generate high-fidelity assets.</p>
+                    </div>
+                </header>
+                
+                <div class="canvas-workspace">
+                    <div class="canvas-input-card glass-card">
+                        <h3>Text-to-Image Generation</h3>
+                        <div class="canvas-input-row">
+                            <input type="text" id="canvas-prompt-input" placeholder="Describe the image (e.g. A neon-lit cybernetic server room in cyberpunk style, detailed HSL colors, 4k)...">
+                            <button class="btn btn-accent" id="generate-image-btn">
+                                <i class="fa-solid fa-crop-simple"></i> Generate
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="canvas-display-grid">
+                        <!-- Primary Generation Area -->
+                        <div class="canvas-viewer glass-card" id="canvas-viewer">
+                            <div class="viewer-placeholder" id="viewer-placeholder">
+                                <i class="fa-solid fa-image"></i>
+                                <p>Describe a prompt above and click generate to render visual assets.</p>
+                            </div>
+                            <div class="viewer-loader hidden" id="viewer-loader">
+                                <div class="cyber-vortex"></div>
+                                <p>Synthesizing visual layers...</p>
+                            </div>
+                            <div class="viewer-image-container hidden" id="viewer-img-wrap">
+                                <img id="generated-canvas-img" src="" alt="Canvas Generation">
+                                <div class="image-overlay">
+                                    <span id="canvas-active-prompt">Prompt details here</span>
+                                    <div class="overlay-actions">
+                                        <a href="#" id="download-canvas-img" download="kriya_canvas.jpg" class="overlay-btn"><i class="fa-solid fa-download"></i> Download</a>
+                                        <button id="copy-canvas-link" class="overlay-btn"><i class="fa-solid fa-link"></i> Copy Link</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gallery Sidebar -->
+                        <div class="canvas-gallery glass-card">
+                            <h3><i class="fa-solid fa-images"></i> Generation History</h3>
+                            <div class="gallery-grid" id="gallery-grid">
+                                <!-- Historic generation list -->
+                                <div class="gallery-empty" id="gallery-empty">
+                                    <p>No recent files generated in session.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Architect Panel -->
+            <section class="panel" id="architect-panel">
+                <header class="panel-header">
+                    <div class="header-info">
+                        <h1>Prompt Architect</h1>
+                        <p>Turn basic prompts into production-grade system prompts containing Context, Objectives, Guidelines, and Format templates.</p>
+                    </div>
+                </header>
+                
+                <div class="architect-workspace">
+                    <div class="architect-grid">
+                        <!-- Input pane -->
+                        <div class="glass-card pane-card">
+                            <h3><i class="fa-solid fa-pen-nib"></i> Raw Input Prompt</h3>
+                            <textarea id="architect-input" placeholder="Type a simple prompt instruction (e.g. Write Python code, Act as a financial advisor, Build an index page) and let the Architect expand it..." rows="12"></textarea>
+                            <button class="btn btn-primary btn-block" id="refine-prompt-btn">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Build Structured Prompt
+                            </button>
+                        </div>
+                        
+                        <!-- Output pane -->
+                        <div class="glass-card pane-card flex-column">
+                            <div class="pane-header-row">
+                                <h3><i class="fa-solid fa-code"></i> Optimized System Prompt</h3>
+                                <button class="btn btn-secondary btn-sm hidden" id="copy-refined-btn">
+                                    <i class="fa-solid fa-copy"></i> Copy Prompt
+                                </button>
+                            </div>
+                            <div class="architect-output-container">
+                                <div class="output-placeholder" id="architect-placeholder">
+                                    <i class="fa-solid fa-compass-drafting"></i>
+                                    <p>Your optimized structured template will appear here after clicking refine.</p>
+                                </div>
+                                <div class="architect-loader hidden" id="architect-loader">
+                                    <div class="dots-loader"><span></span><span></span><span></span></div>
+                                    <p>Refining prompt architecture...</p>
+                                </div>
+                                <pre class="refined-output-block hidden" id="refined-block"><code class="language-markdown" id="refined-text"></code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Floating Control Panel (Settings overlay) -->
+        <div class="settings-overlay" id="settings-modal">
+            <div class="settings-card glass-card">
+                <header class="settings-header">
+                    <h2><i class="fa-solid fa-sliders"></i> Control Panel</h2>
+                    <button class="close-btn" id="close-settings"><i class="fa-solid fa-xmark"></i></button>
+                </header>
+                
+                <div class="settings-body">
+                    <!-- API Configurations -->
+                    <div class="settings-section">
+                        <h3><i class="fa-solid fa-key"></i> Gemini Configuration</h3>
+                        <div class="form-group">
+                            <label for="settings-api-key">Gemini API Key</label>
+                            <div class="input-password-wrapper">
+                                <input type="password" id="settings-api-key" placeholder="Enter your Gemini API key (stored locally)">
+                                <button class="toggle-password" id="toggle-api-key-vis"><i class="fa-solid fa-eye"></i></button>
+                            </div>
+                            <small>If left blank, KriYa runs in Simulation/Offline mode with mocked responses.</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Advanced Parameters -->
+                    <div class="settings-section">
+                        <h3><i class="fa-solid fa-gears"></i> Model Parameters</h3>
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label for="settings-temp">Temperature: <span id="temp-val">0.7</span></label>
+                            </div>
+                            <input type="range" id="settings-temp" min="0" max="1.5" step="0.1" value="0.7">
+                        </div>
+                        <div class="form-group">
+                            <label for="settings-sys-prompt">System Instruction</label>
+                            <textarea id="settings-sys-prompt" placeholder="Optional. Set custom instructions for the chat assistant (e.g. Act as a senior database developer...)"></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Aesthetics -->
+                    <div class="settings-section">
+                        <h3><i class="fa-solid fa-palette"></i> Workspace Theme</h3>
+                        <div class="theme-picker">
+                            <button class="theme-btn theme-cyberpunk active" data-theme="theme-cyberpunk" title="Cyberpunk Neon">
+                                <span class="color-dot cyan"></span>
+                                <span class="color-dot purple"></span>
+                                Cyberpunk
+                            </button>
+                            <button class="theme-btn theme-obsidian" data-theme="theme-obsidian" title="Obsidian Dark">
+                                <span class="color-dot dark"></span>
+                                <span class="color-dot white"></span>
+                                Obsidian
+                            </button>
+                            <button class="theme-btn theme-emerald" data-theme="theme-emerald" title="Emerald Oasis">
+                                <span class="color-dot emerald"></span>
+                                <span class="color-dot gold"></span>
+                                Emerald
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <footer class="settings-footer">
+                    <button class="btn btn-secondary" id="reset-settings">Reset Defaults</button>
+                    <button class="btn btn-primary" id="save-settings">Save & Apply</button>
+                </footer>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Page Scripts -->
+    <script src="/static/script.js"></script>
+</body>
+</html>
